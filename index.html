@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22020a"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>For you</title>
+<link rel="preload" href="Lustria-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Lustria;src:url(Lustria-Regular.ttf) format("truetype");font-display:swap}
+:root{--deep:#22020a;--red:#700a16;--bright:#d7263d;--blush:#ffd9d6;--paper:#fff6ef;--gold:#e6c176}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{overflow-x:hidden}
+body{min-height:100vh;background:var(--deep);color:var(--blush);font-family:Lustria,Georgia,serif;font-synthesis:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* red collage background */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1}
+.bg em{position:absolute;inset:0;background:url(bg.jpg) center/cover;animation:breathe 18s ease-in-out infinite alternate}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#22020a99 30%,#22020a44)}
+.bg b{z-index:1}
+@keyframes breathe{to{transform:scale(1.12)}}
+.bg b{position:absolute;bottom:-8vh;font-weight:400;color:var(--bright);animation:float linear infinite}
+@keyframes float{to{transform:translate(60px,-118vh) rotate(300deg)}}
+
+/* screens cross-fade */
+.screen{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));text-align:center;opacity:0;visibility:hidden;transform:scale(1.08);transition:opacity 1.6s,transform 1.6s,visibility 1.6s}
+.screen.on{opacity:1;visibility:visible;transform:none}
+h1{font-weight:400;font-size:clamp(2rem,8vw,3.4rem);text-shadow:0 2px 14px #000}
+.gold{background:var(--gold);color:var(--deep);border:0;border-radius:40px;padding:12px 28px;font-weight:700}
+
+/* spiral */
+#intro{background:#140104}
+.front{position:relative;z-index:2}
+.caption{font:400 clamp(1.8rem,6.4vw,3.2rem)/1.35 Lustria,serif;min-height:3.6em;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;max-width:16ch;text-shadow:0 3px 18px #000,0 0 30px #000}
+.caption span{display:inline-block;margin:0 .12em;animation:word .9s cubic-bezier(.2,1.5,.4,1) both,sway 2.4s ease-in-out infinite alternate}
+@keyframes word{from{opacity:0;translate:0 40px;rotate:12deg;scale:.4;filter:blur(8px)}}
+@keyframes sway{to{transform:translateY(-6px)}}
+.caption.hello{font-size:clamp(1.8rem,7vw,2.8rem)}
+#confess{color:#fff}
+.caption.out{animation:out .45s forwards}
+@keyframes out{to{opacity:0;transform:translateY(-30px);filter:blur(8px)}}
+
+/* envelope */
+.env{position:relative;width:min(440px,90vw);aspect-ratio:864/614;border:0;background:none;perspective:1200px;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-8px) rotate(-1.5deg)}to{transform:translateY(8px) rotate(1.5deg)}}
+.env>*{position:absolute;inset:0;display:block;background-size:100% 100%}
+.inside{background:url(envelope.png) center/100% 100%;border-radius:6px}
+.env.open .inside{background:#3d0009;transition:background 0s .4s}
+#mail h1,#mail p{transition:opacity .4s}
+#mail.opening h1,#mail.opening p{opacity:0}
+.env .note{opacity:0}
+.env.open .note{opacity:1}
+#spotify>a{color:var(--gold)}
+.note{inset:8% 7% 6%!important;background:var(--paper);border-radius:4px;transition:transform 1s .7s cubic-bezier(.3,1.2,.4,1),opacity .2s .4s;z-index:1}
+.pocket{background-image:url(envelope.png);clip-path:polygon(0 8%,37% 60%,45% 73%,55% 73%,63% 60%,100% 8%,100% 100%,0 100%);z-index:2}
+.flap{background-image:url(envelope.png);clip-path:polygon(0 0,100% 0,100% 6%,93% 22%,61% 53%,61% 63%,56% 71%,44% 71%,39% 63%,39% 53%,7% 22%,0 6%);transform-origin:top;transition:transform .8s,z-index 0s .4s;z-index:3;filter:drop-shadow(0 4px 4px #0006)}
+.env.open{animation:none}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .note{transform:translateY(-55%)}
+
+/* main */
+main{min-height:100vh;padding:max(32px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-start;opacity:0;transition:opacity 1.2s}
+main.on{opacity:1}
+.view{width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;gap:28px;animation:up 1s both}
+@keyframes up{from{opacity:0;transform:translateY(60px)}}
+.paper{background:var(--paper);color:var(--deep);max-width:600px;width:100%;padding:40px 30px 44px;border-radius:6px;font:400 1.12rem/1.85 Lustria,serif;text-align:left;box-shadow:0 20px 50px #0008}
+.paper .date{text-align:right;opacity:.75}
+.paper p+p{margin-top:16px}
+.paper p{animation:up 1s both}
+
+/* vinyl player */
+.deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;width:100%;align-items:center}
+.turntable{background:#22020acc;padding:20px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.disc{width:min(340px,75vw);aspect-ratio:1;border:0;background:url(vinyl.png) center/contain;border-radius:50%;box-shadow:0 0 60px #d7263d99;animation:turn 3s linear infinite paused}
+.playing .disc{animation-play-state:running}
+@keyframes turn{to{rotate:360deg}}
+#seek{height:32px;width:min(340px,75vw);accent-color:var(--gold)}
+#spotify{min-height:480px;width:100%;text-align:center}
+#spotify iframe{border:0;border-radius:14px}
+
+/* icarus, black and white */
+#fall{background:linear-gradient(#000,#262626 55%,#050505);justify-content:flex-end;padding-bottom:max(12vh,env(safe-area-inset-bottom))}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.icarus{position:absolute;left:50%;top:0;width:min(62vw,300px,34vh);translate:-50% 0;opacity:0;transform-origin:50% 45%;will-change:transform,opacity;pointer-events:none;
+ filter:grayscale(1) brightness(1.35) drop-shadow(0 0 22px #fffa) drop-shadow(0 0 60px #fff4)}
+.icarus.ghost{filter:grayscale(1) brightness(1.6) blur(3px);mix-blend-mode:screen}
+#fall .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 38%,#000d 100%)}
+#fall .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 2.2s cubic-bezier(.55,0,.85,.45)}
+#fall.end .flash{opacity:.92}
+#confess{max-width:20ch;font-size:clamp(1.9rem,6.6vw,3.1rem);transition:font-size .6s,text-shadow .6s}
+#confess.final{font-size:clamp(2.3rem,8.4vw,3.9rem);text-shadow:0 0 14px #fff9,0 0 42px #fff6,0 3px 18px #000}
+.credit{position:absolute;right:12px;bottom:max(8px,env(safe-area-inset-bottom));font-size:.7rem;color:#bbb;z-index:6}
+.screen .gold,main .gold{min-height:48px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:700px){.deck{grid-template-columns:minmax(0,1fr);gap:20px}.disc{width:min(190px,48vw)}#seek{width:min(260px,70vw)}.paper{font-size:1.03rem;padding:30px 20px 36px}h1{font-size:1.9rem}}
+
+/* buttons: soft blush pills */
+.gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 26px;border:0;border-radius:40px;background:var(--blush);color:var(--red);text-decoration:none;transition:scale .2s}
+.gold:hover{scale:1.05}
+.gold:active{scale:.97}
+.gold.quiet{background:transparent;color:var(--blush);border:1.5px solid var(--blush)}
+
+/* landing */
+#intro{gap:32px;background:#140104}
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.stairs{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;animation:spin 14s linear infinite}
+.stairs i{position:absolute;inset:0;border-radius:50%;clip-path:polygon(50% 50%,100% 36%,100% 66%);
+ background:conic-gradient(transparent 74deg,#0000 80deg,#000a 101deg,#ffd9d655 102deg,transparent 109deg),radial-gradient(circle,#4a0610 20%,#c41e35 44%,#8e0f1f 62%,#e6c176 63%,#d7263d 66%,#5a0814 71%)}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#000 0,#1401 20%,#14010455 45%,#140104cc)}
+.stairs{transition:translate .4s ease-out}
+#intro .fly{position:absolute;bottom:-6vh;color:var(--blush);opacity:.6;animation:float linear infinite;pointer-events:none}
+.pop{position:fixed;z-index:5;pointer-events:none;color:var(--bright);animation:pop 1s ease-out forwards}
+@keyframes pop{to{translate:var(--x) var(--y);opacity:0;scale:1.6}}
+#caption.hello{font-size:clamp(1rem,4.2vw,1.2rem);line-height:1.7;max-width:24ch;min-height:0;margin:0}
+#caption.hello .big{display:block;width:100%;font-size:clamp(3rem,14vw,4.5rem);line-height:1.2;color:var(--paper)}
+
+/* music page */
+#music{max-width:920px}
+.deck{align-items:stretch;gap:24px}
+.panel{background:linear-gradient(160deg,#3a0610ee,#1b0208f2);border:1px solid #e6c17655;border-radius:24px;padding:24px;box-shadow:0 24px 60px #0009}
+.turntable{justify-content:center;gap:18px}
+.platter{position:relative;padding:14px;border-radius:50%;background:radial-gradient(circle,#000 60%,#2a050b);box-shadow:0 0 0 1px #e6c17644}
+.disc{display:block;width:min(270px,58vw);box-shadow:0 0 40px #d7263d55;transition:box-shadow .5s}
+.playing .disc{box-shadow:0 0 70px #d7263dcc}
+.arm{position:absolute;right:2px;top:2px;width:6px;height:52%;border-radius:4px;background:linear-gradient(90deg,#8d6f37,#f3dca6,#8d6f37);transform-origin:50% 6px;rotate:-8deg;transition:rotate .7s cubic-bezier(.4,1.3,.5,1);pointer-events:none}
+.arm::before{content:"";position:absolute;left:-7px;top:-4px;width:20px;height:20px;border-radius:50%;background:var(--gold)}
+.arm::after{content:"";position:absolute;left:-4px;bottom:-6px;width:14px;height:24px;border-radius:4px;background:var(--paper)}
+.playing .arm{rotate:24deg}
+.title{font-size:1.7rem;color:var(--paper)}
+.controls{display:flex;align-items:center;gap:12px;width:100%;max-width:330px;font-size:.85rem;font-variant-numeric:tabular-nums}
+#seek{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:32px;background:none;--p:0%}
+#seek::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--gold) var(--p),#ffd9d62e var(--p))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:var(--paper);border:2px solid var(--gold)}
+#seek::-moz-range-track{height:5px;border-radius:5px;background:#ffd9d62e}
+#seek::-moz-range-progress{height:5px;background:var(--gold)}
+#seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--gold)}
+#spotify{display:flex;flex-direction:column;gap:16px;min-height:0;text-align:left}
+#spotify h2{font-weight:400;font-size:1.35rem;color:var(--paper)}
+.frame{position:relative;height:380px;border-radius:14px;overflow:hidden;background:#140104}
+.frame::before{content:"Loading the playlist…";position:absolute;inset:0;display:grid;place-items:center;opacity:.7}
+.frame>*{position:relative}
+.frame iframe{display:block}
+#spotify .gold{align-self:center;color:var(--red)}
+@media(max-width:700px){.panel{padding:18px}.disc{width:min(210px,54vw)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#caption:not(.hello),#confess{font-family:"Dancing Script",cursive;font-weight:600;font-size:clamp(2.2rem,8.4vw,3.8rem);line-height:1.3}
+#confess.final{font-size:clamp(2.7rem,10vw,4.6rem)}
+</style></head><body>
+<div class="bg" id="bg" aria-hidden="true"><em></em></div>
+
+<section class="screen on" id="intro">
+ <div class="scene" aria-hidden="true"><div class="stairs"><i style="transform:rotate(0deg) scale(1.0000);filter:brightness(1.00)"></i><i style="transform:rotate(26deg) scale(0.9450);filter:brightness(0.98)"></i><i style="transform:rotate(52deg) scale(0.8930);filter:brightness(0.97)"></i><i style="transform:rotate(78deg) scale(0.8439);filter:brightness(0.95)"></i><i style="transform:rotate(104deg) scale(0.7975);filter:brightness(0.94)"></i><i style="transform:rotate(130deg) scale(0.7536);filter:brightness(0.92)"></i><i style="transform:rotate(156deg) scale(0.7122);filter:brightness(0.90)"></i><i style="transform:rotate(182deg) scale(0.6730);filter:brightness(0.89)"></i><i style="transform:rotate(208deg) scale(0.6360);filter:brightness(0.87)"></i><i style="transform:rotate(234deg) scale(0.6010);filter:brightness(0.86)"></i><i style="transform:rotate(260deg) scale(0.5680);filter:brightness(0.84)"></i><i style="transform:rotate(286deg) scale(0.5367);filter:brightness(0.82)"></i><i style="transform:rotate(312deg) scale(0.5072);filter:brightness(0.81)"></i><i style="transform:rotate(338deg) scale(0.4793);filter:brightness(0.79)"></i><i style="transform:rotate(364deg) scale(0.4529);filter:brightness(0.78)"></i><i style="transform:rotate(390deg) scale(0.4280);filter:brightness(0.76)"></i><i style="transform:rotate(416deg) scale(0.4045);filter:brightness(0.74)"></i><i style="transform:rotate(442deg) scale(0.3822);filter:brightness(0.73)"></i><i style="transform:rotate(468deg) scale(0.3612);filter:brightness(0.71)"></i><i style="transform:rotate(494deg) scale(0.3414);filter:brightness(0.70)"></i><i style="transform:rotate(520deg) scale(0.3226);filter:brightness(0.68)"></i><i style="transform:rotate(546deg) scale(0.3048);filter:brightness(0.66)"></i><i style="transform:rotate(572deg) scale(0.2881);filter:brightness(0.65)"></i><i style="transform:rotate(598deg) scale(0.2722);filter:brightness(0.63)"></i><i style="transform:rotate(624deg) scale(0.2573);filter:brightness(0.62)"></i><i style="transform:rotate(650deg) scale(0.2431);filter:brightness(0.60)"></i><i style="transform:rotate(676deg) scale(0.2297);filter:brightness(0.58)"></i><i style="transform:rotate(702deg) scale(0.2171);filter:brightness(0.57)"></i><i style="transform:rotate(728deg) scale(0.2052);filter:brightness(0.55)"></i><i style="transform:rotate(754deg) scale(0.1939);filter:brightness(0.54)"></i><i style="transform:rotate(780deg) scale(0.1832);filter:brightness(0.52)"></i><i style="transform:rotate(806deg) scale(0.1731);filter:brightness(0.50)"></i><i style="transform:rotate(832deg) scale(0.1636);filter:brightness(0.49)"></i><i style="transform:rotate(858deg) scale(0.1546);filter:brightness(0.47)"></i><i style="transform:rotate(884deg) scale(0.1461);filter:brightness(0.46)"></i><i style="transform:rotate(910deg) scale(0.1381);filter:brightness(0.44)"></i><i style="transform:rotate(936deg) scale(0.1305);filter:brightness(0.42)"></i><i style="transform:rotate(962deg) scale(0.1233);filter:brightness(0.41)"></i><i style="transform:rotate(988deg) scale(0.1165);filter:brightness(0.39)"></i><i style="transform:rotate(1014deg) scale(0.1101);filter:brightness(0.38)"></i><i style="transform:rotate(1040deg) scale(0.1041);filter:brightness(0.36)"></i><i style="transform:rotate(1066deg) scale(0.0983);filter:brightness(0.34)"></i><i style="transform:rotate(1092deg) scale(0.0929);filter:brightness(0.33)"></i><i style="transform:rotate(1118deg) scale(0.0878);filter:brightness(0.31)"></i><i style="transform:rotate(1144deg) scale(0.0830);filter:brightness(0.30)"></i><i style="transform:rotate(1170deg) scale(0.0784);filter:brightness(0.28)"></i><i style="transform:rotate(1196deg) scale(0.0741);filter:brightness(0.26)"></i><i style="transform:rotate(1222deg) scale(0.0700);filter:brightness(0.25)"></i><i style="transform:rotate(1248deg) scale(0.0662);filter:brightness(0.23)"></i><i style="transform:rotate(1274deg) scale(0.0625);filter:brightness(0.22)"></i><i style="transform:rotate(1300deg) scale(0.0591);filter:brightness(0.20)"></i><i style="transform:rotate(1326deg) scale(0.0558);filter:brightness(0.18)"></i><i style="transform:rotate(1352deg) scale(0.0528);filter:brightness(0.17)"></i><i style="transform:rotate(1378deg) scale(0.0499);filter:brightness(0.15)"></i><i style="transform:rotate(1404deg) scale(0.0471);filter:brightness(0.15)"></i><i style="transform:rotate(1430deg) scale(0.0445);filter:brightness(0.15)"></i><i style="transform:rotate(1456deg) scale(0.0421);filter:brightness(0.15)"></i><i style="transform:rotate(1482deg) scale(0.0398);filter:brightness(0.15)"></i><i style="transform:rotate(1508deg) scale(0.0376);filter:brightness(0.15)"></i><i style="transform:rotate(1534deg) scale(0.0355);filter:brightness(0.15)"></i><i style="transform:rotate(1560deg) scale(0.0336);filter:brightness(0.15)"></i><i style="transform:rotate(1586deg) scale(0.0317);filter:brightness(0.15)"></i><i style="transform:rotate(1612deg) scale(0.0300);filter:brightness(0.15)"></i><i style="transform:rotate(1638deg) scale(0.0283);filter:brightness(0.15)"></i></div></div>
+  <p class="caption hello front" id="caption" aria-live="polite"><span class="big">Hello!</span> I hope that you are able to read this digital letter and scan the qr code hehehe :)</p>
+ <button class="gold front" id="start">Tap to begin</button>
+</section>
+
+<section class="screen" id="fall">
+ <canvas id="sky" aria-hidden="true"></canvas>
+ <img class="icarus ghost" data-k="2" src="icarus.png" alt="" aria-hidden="true">
+ <img class="icarus ghost" data-k="1" src="icarus.png" alt="" aria-hidden="true">
+ <img class="icarus" data-k="0" src="icarus.png" alt="Icarus falling">
+ <div class="vig" aria-hidden="true"></div>
+ <p class="caption front" id="confess" aria-live="polite"></p>
+ <div class="flash" aria-hidden="true"></div>
+ <span class="credit">Icarus art: Sundusk</span>
+</section>
+
+<section class="screen" id="mail">
+ <h1>You have a letter</h1>
+ <button class="env" id="env" aria-label="Open the envelope"><span class="inside"></span><span class="note"></span><span class="pocket"></span><span class="flap"></span></button>
+ <p>Tap the seal to open</p>
+</section>
+
+<div id="app" hidden>
+ <main id="main">
+  <div class="view" id="letter">
+   <article class="paper">
+<!-- WRITE YOUR LETTER HERE -->
+<p class="date">12/12/26</p>
+<p>Hi!</p>
+<p>I know you hate reading but basaha lang ni :)</p>
+<p>I hope you like your gift na cancel last minute ang para sa imo iphone huhu pero yun I tried my best na ma complete na imo wishlist heh! I wanted to say that you’re one of my unexpected experiences this year. I really wasn’t expecting that I would develop feelings for you. But as I got to know you more and wanajud ko nag uwaw uwaw ni ingon najud kos akong na feel It was very freeing to be able to express what I feel without really hiding it to anyone especially to you anymore. I was very obvious in the first place. I won't deny that but being able to look at your eyes and drown in it is something very indescribable.</p>
+<p>Talking and knowing you was like learning a new language from the very beginning, I had to know what’s your favorite coffee, your favorite color down to the smallest details. Every time I see a caramel macchiato it reminds me of you and every Just Hush song that I listen to slowly turns into your theme. During research, I really tried my best to talk to you and find ways to interact with you, from asking what part you're doing to helping you with our respondents in our assigned Grades. It was fun running down the hallways panicking because we thought the deadline was Friday that week. During lanterms, when only the two of us were left working, I cherished every moment of it even knowing that ma late jud kos practice ato sa rooftop pero thanak God wala rakoy na miss out hehe.</p>
+<p>Competition was fast approaching, you were one of my inspirations jud to bag that victory for the team and I hope you saw me and I know you saw me. Streak natos Tiktok unya hah? I have a lot more to say and I’ve been wanting to take you out when our schedule aligns, maybe next year or when you are free? Again, Belated Happy Birthday, Advance Merry Christmas, and a happy new year!</p>
+   </article>
+   <button class="gold" data-view="music">&#9835; Play our playlist</button>
+  </div>
+  <div class="view" id="music" hidden>
+   <button class="gold quiet" data-view="letter">Back to the letter</button>
+   <h1>Songs dedicated to you</h1>
+   <div class="deck">
+    <div class="turntable panel" id="table">
+     <div class="platter"><button class="disc" id="disc" aria-label="Play or pause Ikot"></button><span class="arm" aria-hidden="true"></span></div>
+     <p class="title">Ikot</p>
+     <div class="controls"><span id="now">0:00</span><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Ikot"><span id="total">0:00</span></div>
+     <button class="gold" id="play">Play Ikot</button>
+    </div>
+    <div id="spotify" class="panel">
+     <h2>Our playlist</h2>
+     <div class="frame"><div id="slot"></div></div>
+     <a class="gold" href="https://open.spotify.com/playlist/4PjViwY27II3A0Jy7cp4Iu" target="_blank" rel="noopener">Open in Spotify</a>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+
+<audio id="song" src="ikot.mp3" preload="auto" playsinline></audio>
+<audio id="falling" src="falling.mp3" preload="auto" playsinline loop></audio>
+<script>
+// ---- SETTINGS ----
+const SONG_START = 0;    // second in ikot.mp3 where your part begins
+const SONG_END = 24;     // second where Icarus starts
+const FALL_START = 0;    // second in falling.mp3 to start from
+const FALL_SECONDS = 46; // how long Icarus falls before the envelope
+const CAPTIONS = [       // [seconds after the start, words to show]
+  [0, "Pa ikot ikot diko namalayang nahuhulog na pala sayo,"],
+  [8, "sa bawat pagtingin lagi kanang hinahanap,"],
+  [16, "parang bawat daan ay patungo sayo"]
+];
+const FALL_CAPTIONS = [  // [seconds after Icarus starts falling, words to show]
+  [2.5,  "They always warned me not to fly too close to the sun,"],
+  [8.5,  "but you were the sun, and I never looked away."],
+  [15,   "Every caramel macchiato, every Just Hush song,"],
+  [21.5, "every hallway we ran down, panicking over a deadline,"],
+  [28,   "every lantern night when only the two of us were left,"],
+  [34,   "my wings were never going to hold,"],
+  [39.5, "and I didn't mind the fall at all."],
+  [43,   "I think I've fallen for you"]
+];
+const PLAYLIST_ID = "4PjViwY27II3A0Jy7cp4Iu";
+
+const $ = id => document.getElementById(id);
+const song = $("song"), falling = $("falling");
+
+for (let i = 0; i < 26; i++) {           // floating hearts and sparks
+  const b = document.createElement("b");
+  b.textContent = i % 3 ? "♥︎" : "✦";
+  b.style.cssText = `left:${Math.random()*100}%;font-size:${10+Math.random()*22}px;opacity:${.25+Math.random()*.5};animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;
+  $("bg").appendChild(b);
+}
+
+// ---- landing extras: floating hearts, tap bursts, spiral follows your finger ----
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stairs = document.querySelector(".stairs");
+for (let i = 0; i < 18; i++) {
+  const h = document.createElement("span");
+  h.className = "fly"; h.textContent = "\u2665\uFE0E";
+  h.style.cssText = `left:${Math.random()*100}%;font-size:${10+Math.random()*16}px;animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*18}s`;
+  $("intro").append(h);
+}
+$("intro").onpointermove = e => {
+  if (!calm) stairs.style.translate = `${(e.clientX / innerWidth - .5) * 30}px ${(e.clientY / innerHeight - .5) * 30}px`;
+};
+$("intro").onpointerdown = e => {
+  if (calm) return;
+  for (let i = 0; i < 8; i++) {
+    const h = document.createElement("span"), a = i / 8 * Math.PI * 2;
+    h.className = "pop"; h.textContent = "\u2665\uFE0E";
+    h.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(a)*70}px;--y:${Math.sin(a)*70}px`;
+    document.body.append(h); setTimeout(() => h.remove(), 1000);
+  }
+};
+
+{ // greet one word at a time
+  const c = $("caption"), big = c.querySelector(".big"), words = c.lastChild.textContent.trim().split(" ");
+  c.replaceChildren();
+  [big.textContent, ...words].forEach((w, i) => {
+    const s = document.createElement("span"); s.textContent = w; if (!i) s.className = "big";
+    s.style.animationDelay = `${.2 + i * .09}s, ${1.1 + i * .09}s`; c.append(s, " ");
+  });
+}
+
+let shown = -1, done = false, clock, began;
+function say(text, id = "caption"){
+  const c = $(id);
+  c.classList.add("out");
+  c.classList.remove("hello");
+  setTimeout(() => {
+    c.classList.remove("out");
+    c.replaceChildren();
+    text.split(" ").forEach((word, i) => {
+      const s = document.createElement("span");
+      s.textContent = word;
+      s.style.animationDelay = `${i*.16}s, ${i*.16+.9}s`;
+      c.append(s, " ");
+    });
+  }, 450);
+}
+function startSky(){
+  const cv = $("sky"), ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, M = reduce ? .3 : 1;
+  const imgs = [...$("fall").querySelectorAll(".icarus")];   // two ghosts, then the real one
+  const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smooth = x => x * x * (3 - 2 * x);
+  let W, H, dpr, ih = 300;
+  function size(){
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ih = imgs[2].offsetHeight || ih;
+  }
+  size(); addEventListener("resize", size);
+
+  // soft cloud sprites (pre-rendered once, so drawing is cheap and smooth)
+  const sprites = [0, 1, 2].map(() => {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d");
+    for (let i = 0; i < 16; i++) {
+      const x = rnd(60, 196), y = rnd(95, 161), r = rnd(34, 86), gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, "rgba(255,255,255,.5)"); gr.addColorStop(.55, "rgba(255,255,255,.16)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    return c;
+  });
+  const clouds = Array.from({length: 15}, () => ({sp: sprites[(Math.random() * 3) | 0], x: rnd(-.1, 1.1), y: rnd(0, 1.2), d: rnd(.2, 1), f: rnd(.8, 1.7)}));
+  const streaks = Array.from({length: 90}, () => ({x: rnd(0, 1), y: rnd(0, 1.3), d: rnd(.1, 1), l: rnd(.6, 1.4)}));
+  const motes = Array.from({length: 60}, () => ({x: rnd(0, 1), y: rnd(0, 1.2), d: rnd(.1, 1), p: rnd(0, 6.3)}));
+  const feathers = Array.from({length: 30}, () => ({x: rnd(0, 1), y: rnd(0, 1.2), d: rnd(.3, 1), r: rnd(0, 6.3), vr: rnd(-1.6, 1.6), p: rnd(0, 6.3), a: rnd(.45, .95)}));
+
+  // Icarus: one smooth path through the whole fall
+  const FS = FALL_SECONDS;
+  function pose(t){
+    const e = 1 - Math.pow(1 - clamp(t / 6.5), 3);
+    const amp = smooth(clamp((t - 2.5) / 4));
+    const surge = Math.pow(clamp((t - (FS - 7)) / 7), 2);
+    return {
+      x: (Math.sin(t * .8) * .05 + Math.sin(t * .31 + 2) * .03) * W * amp,
+      y: lerp(-.72 * H, .07 * H, e) + t * .0016 * H + surge * .06 * H + Math.sin(t * 1.3) * .006 * H * amp,
+      r: lerp(-42, 4, e) + Math.sin(t * 1.05 + 1) * 5 * amp + Math.sin(t * .43) * 4 * amp + surge * 8,
+      s: lerp(.55, 1, e) + Math.sin(t * 1.7) * .012 * amp,
+      o: clamp(t / 1.4)
+    };
+  }
+
+  function drawFeather(f, x, y, sz, rot, flip, a){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(Math.max(.18, Math.abs(flip)) , 1); ctx.scale(sz, sz);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = "#fff"; ctx.beginPath();
+    ctx.moveTo(0, -1); ctx.bezierCurveTo(.55, -.55, .5, .45, 0, 1.05); ctx.bezierCurveTo(-.5, .45, -.55, -.55, 0, -1); ctx.fill();
+    ctx.globalAlpha = a * .55; ctx.strokeStyle = "#555"; ctx.lineWidth = .05; ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, 1.25); ctx.stroke();
+    ctx.restore();
+  }
+
+  let last = performance.now(), t0 = last, v = .6, raf, cx = W / 2, cy = H * .3;
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const t = (now - t0) / 1000;
+    const target = t < 6 ? .6 + t / 6 * .7 : t > FS - 9 ? 1.3 + (t - (FS - 9)) / 9 * 1.9 : 1.3 + .12 * Math.sin(t * .6);
+    v += (target - v) * Math.min(1, dt * 1.6);
+    const sp = v * M;
+
+    // Icarus (and the trailing ghosts that show up as he speeds up)
+    const ghostA = clamp((v - .9) / 1.3);
+    imgs.forEach(img => {
+      const k = +img.dataset.k, p = pose(t - k * .1);
+      const gy = -k * .028 * H * v * M;
+      img.style.opacity = k ? p.o * ghostA * (k === 1 ? .3 : .16) : p.o;
+      img.style.transform = `translate3d(${p.x}px,${p.y + gy}px,0) rotate(${p.r}deg) scale(${p.s})`;
+    });
+    const p0 = pose(t); cx = W / 2 + p0.x; cy = p0.y + ih * .5;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // the sun, shrinking away above
+    const sa = Math.max(.1, .8 - t / FS * .65) * (.93 + .07 * Math.sin(t * 3.1));
+    let g = ctx.createRadialGradient(W / 2, -H * .12, 0, W / 2, -H * .12, H * .95);
+    g.addColorStop(0, `rgba(255,255,255,${sa})`); g.addColorStop(.22, `rgba(255,255,255,${sa * .38})`); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // clouds, far layer first
+    clouds.sort((a, b) => a.d - b.d).forEach(c => {
+      const size = (.5 + c.d) * Math.max(W, H) * .55;
+      c.y -= c.d * .5 * sp * dt * (1 + c.d * .6);
+      if (c.y * H < -size) { c.y = 1 + size / H * .6; c.x = rnd(-.1, 1.1); }
+      ctx.globalAlpha = .06 + .13 * c.d;
+      ctx.drawImage(c.sp, c.x * W - size * c.f / 2, c.y * H - size / 2, size * c.f, size);
+    });
+
+    // soft halo behind Icarus
+    g = ctx.createRadialGradient(cx, cy, 0, cx, cy, H * .42);
+    g.addColorStop(0, "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // wind lines
+    ctx.lineCap = "round";
+    streaks.forEach(s => {
+      s.y -= (.35 + 1.5 * s.d) * sp * dt;
+      const len = (.04 + .11 * s.d) * H * s.l * (.35 + sp * .65);
+      if (s.y * H + len < 0) { s.y = 1 + rnd(0, .25); s.x = rnd(0, 1); }
+      ctx.globalAlpha = clamp((.04 + .3 * s.d) * (.5 + sp * .4), 0, .6);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = .5 + 1.6 * s.d;
+      const x = s.x * W + Math.sin(t * .7 + s.d * 9) * 6 * s.d, y = s.y * H;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + len); ctx.stroke();
+    });
+
+    // drifting motes
+    ctx.fillStyle = "#fff";
+    motes.forEach(m => {
+      m.y -= (.06 + .28 * m.d) * sp * dt;
+      if (m.y < -.05) { m.y = 1.05; m.x = rnd(0, 1); }
+      ctx.globalAlpha = (.2 + .5 * m.d) * (.6 + .4 * Math.sin(t * 2 + m.p));
+      ctx.beginPath(); ctx.arc(m.x * W + Math.sin(t * .6 + m.p) * 14, m.y * H, .6 + 1.7 * m.d, 0, 7); ctx.fill();
+    });
+
+    // feathers shed from the wings
+    feathers.forEach(f => {
+      f.y -= (.1 + .22 * f.d) * sp * dt; f.p += dt * 2.2; f.r += f.vr * dt * M;
+      f.x += Math.sin(f.p * .7) * .02 * dt * 6;
+      if (f.y < -.08) { f.y = (cy + rnd(-.1, .15) * H) / H; f.x = (cx + rnd(-.22, .22) * Math.min(W, 520)) / W; f.d = rnd(.3, 1); }
+      drawFeather(f, f.x * W, f.y * H, 7 + 16 * f.d, f.r + Math.sin(f.p) * .5, Math.cos(f.p), f.a * (.5 + .5 * f.d));
+    });
+    ctx.globalAlpha = 1;
+  }
+  raf = requestAnimationFrame(frame);
+  return () => { cancelAnimationFrame(raf); removeEventListener("resize", size); };
+}
+
+function showFall(){
+  if (done) return;
+  done = true;
+  clearInterval(clock);
+  song.pause(); song.volume = 1;
+  $("intro").classList.remove("on");
+  $("fall").classList.add("on");
+  falling.currentTime = FALL_START;
+  falling.muted = false;
+  falling.play().catch(() => {});
+  const stopSky = startSky();
+  FALL_CAPTIONS.forEach(([sec, text], i) => setTimeout(() => {
+    say(text, "confess");
+    setTimeout(() => $("confess").classList.toggle("final", i === FALL_CAPTIONS.length - 1), 450);
+  }, sec * 1000));
+  setTimeout(() => $("fall").classList.add("end"), (FALL_SECONDS - 2.4) * 1000);   // white-out
+  setTimeout(() => { $("fall").classList.remove("on"); $("mail").classList.add("on"); }, FALL_SECONDS * 1000);
+  setTimeout(stopSky, (FALL_SECONDS + 2) * 1000);
+}
+$("start").onclick = () => {
+  $("start").style.visibility = "hidden";
+  song.currentTime = SONG_START;
+  stairs.getAnimations().forEach(a => a.updatePlaybackRate(3));   // spiral speeds up
+  falling.muted = true;                      // lets iPhone play it later
+  falling.play().then(() => { if (!done) falling.pause(); }).catch(() => {});
+  let audible = true;
+  song.play().catch(() => audible = false);
+  began = Date.now();
+  clock = setInterval(() => {
+    const t = audible ? song.currentTime - SONG_START : (Date.now() - began) / 1000;
+    const i = CAPTIONS.filter(c => c[0] <= t).length - 1;
+    if (i !== shown) { shown = i; say(CAPTIONS[i][1]); }
+    const left = SONG_END - SONG_START - t;
+    if (left < 3) { try { song.volume = Math.max(0, left / 3); } catch (e) {} }  // fade out
+    if (left <= 0 || song.ended) showFall();
+  }, 100);
+};
+
+$("env").onclick = () => {
+  $("env").classList.add("open");
+  $("mail").classList.add("opening");
+  $("env").disabled = true;
+  setTimeout(() => { $("app").hidden = false; $("mail").classList.remove("on"); }, 2000);
+  setTimeout(() => { $("intro").hidden = $("fall").hidden = $("mail").hidden = true; $("main").classList.add("on"); }, 2300);
+};
+
+document.querySelectorAll(".paper p").forEach((p, i) => p.style.animationDelay = `${i*.45}s`);
+
+// ---- views ----
+function show(view){
+  $("letter").hidden = view !== "letter";
+  $("music").hidden = view !== "music";
+  if (view === "music") falling.pause();
+  scrollTo(0, 0);
+}
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.dataset.view));
+
+// ---- vinyl player ----
+let spotify, spotifyOn = false, localOn = false;
+const spin = () => $("table").classList.toggle("playing", spotifyOn || localOn);
+const toggle = () => {
+  if (song.paused) { if (spotify) spotify.pause(); falling.pause(); song.play(); } else song.pause();
+};
+$("disc").onclick = $("play").onclick = toggle;
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const progress = () => {
+  const pct = 100 * song.currentTime / (song.duration || 1);
+  $("seek").value = pct; $("seek").style.setProperty("--p", pct + "%");
+  $("now").textContent = mmss(song.currentTime); $("total").textContent = mmss(song.duration || 0);
+};
+const label = () => $("play").textContent = song.paused ? "Play Ikot" : "Pause Ikot";
+song.onplay = () => { localOn = done; spin(); label(); };
+song.onpause = () => { localOn = false; spin(); label(); };
+song.ontimeupdate = song.onloadedmetadata = progress;
+progress();
+$("seek").oninput = () => { if (song.duration) { song.currentTime = $("seek").value / 100 * song.duration; progress(); } };
+
+window.onSpotifyIframeApiReady = api => {
+  api.createController($("slot"), { uri: "spotify:playlist:" + PLAYLIST_ID, width: "100%", height: 380 }, c => {
+    spotify = c;
+    c.addListener("playback_update", e => {
+      spotifyOn = !e.data.isPaused;
+      if (spotifyOn) { song.pause(); falling.pause(); }
+      spin();
+    });
+  });
+};
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body></html>
